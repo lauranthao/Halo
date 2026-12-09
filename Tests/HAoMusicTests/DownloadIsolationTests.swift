@@ -184,6 +184,4 @@ final class DownloadIsolationTests: XCTestCase {
         // (empty == loading), so this only pins the function, not the view.
         XCTAssertFalse(MusicAPI.isDownloadOffered(for: []))
     }
-
-    @MainActor
 }
