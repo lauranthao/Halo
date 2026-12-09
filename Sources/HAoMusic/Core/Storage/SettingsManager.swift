@@ -407,6 +407,22 @@ final class SettingsManager: ObservableObject {
     /// Nonisolated mirror of `hasCustomAccent`, for Theme's static accessors.
     nonisolated static var hasStoredCustomAccent: Bool { storedCustomAccentHex != nil }
 
+    /// Nonisolated mirrors of the three user-supplied service keys, for
+    /// static request/signing code that cannot touch this @MainActor
+    /// class's instance state (same pattern as `storedCustomAccentHex`):
+    /// UserDefaults is thread-safe, and the @Published properties are
+    /// the reactive copies — both read the same keys, so they never
+    /// disagree. The Settings UI keeps reading the @Published copies.
+    nonisolated static var storedNeteaseEAPIKey: String {
+        UserDefaults.standard.string(forKey: Keys.neteaseEAPIKey) ?? ""
+    }
+    nonisolated static var storedQishuiSignURL: String {
+        UserDefaults.standard.string(forKey: Keys.qishuiSignURL) ?? ""
+    }
+    nonisolated static var storedQishuiSignToken: String {
+        UserDefaults.standard.string(forKey: Keys.qishuiSignToken) ?? ""
+    }
+
     /// The resolved accent color: the custom one, or the default red.
     var accentColor: Color { Theme.resolveAccent(customHex: customAccentHex) }
 

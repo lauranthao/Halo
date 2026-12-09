@@ -29,11 +29,11 @@ final class QishuiNoRedirect: NSObject, URLSessionTaskDelegate, Sendable {
 private enum QishuiSigner {
     /// The user's own signing service URL, nil until configured.
     static var url: URL? {
-        let raw = SettingsManager.shared.qishuiSignURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        let raw = SettingsManager.storedQishuiSignURL.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !raw.isEmpty else { return nil }
         return URL(string: raw)
     }
-    static var token: String { SettingsManager.shared.qishuiSignToken }
+    static var token: String { SettingsManager.storedQishuiSignToken }
 }
 
 extension QishuiMusicAPI {

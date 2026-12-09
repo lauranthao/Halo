@@ -11,7 +11,7 @@ enum RequestCrypto {
     /// Encrypts a JSON payload for an `/eapi/...` endpoint.
     /// - Parameter apiPath: the internal API path, e.g. "/api/song/enhance/player/url/v1"
     static func eapi(apiPath: String, payload: Data) -> [String: String] {
-        let key = SettingsManager.shared.neteaseEAPIKey
+        let key = SettingsManager.storedNeteaseEAPIKey
         guard !key.isEmpty else { return ["params": ""] }
         let text = String(decoding: payload, as: UTF8.self)
         let message = "nobody\(apiPath)use\(text)md5forencrypt"

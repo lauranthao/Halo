@@ -184,9 +184,6 @@ extension PlayerService {
                         return
                     }
                     servedQuality = cached.metadata.servedQuality
-                    if case .unblock(let source) = cached.metadata.source {
-                        playingSourceName = source
-                    }
                     _ = await installResolvedAsset(
                         AVURLAsset(url: cached.fileURL),
                         for: track,

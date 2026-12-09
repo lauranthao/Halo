@@ -647,3 +647,30 @@ struct DownloadCollectionButton: View {
         }
     }
 }
+
+/// "下载" as a submenu of tiers; the tier the setting picks is marked default.
+/// A choice applies to this download only and leaves the setting alone.
+/// Lives here because its original file went away with the per-track
+/// download button; the menu itself is only a quality picker.
+struct DownloadQualityMenu: View {
+    var title: LocalizedStringKey = "下载"
+    var systemImage = "arrow.down.circle"
+    var showsIcon = true
+    let action: (AudioQuality) -> Void
+    @ObservedObject private var settings = SettingsManager.shared
+
+    var body: some View {
+        Menu {
+            let preferred = settings.preferredDownloadQuality
+            ForEach(DownloadQuality.fixedChoices) { choice in
+                if let quality = choice.fixedQuality {
+                    Button(quality == preferred ? String(localized: "\(choice.displayName)（默认）") : choice.displayName) {
+                        action(quality)
+                    }
+                }
+            }
+        } label: {
+            if showsIcon { Label(title, systemImage: systemImage) } else { Text(title) }
+        }
+    }
+}
