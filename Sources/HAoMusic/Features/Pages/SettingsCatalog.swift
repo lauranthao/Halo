@@ -592,7 +592,7 @@ struct SettingsGeneralPage: View {
                     }
                 }
                 #if os(iOS)
-                // App 图标 (chen 2026-12-04): six presets, A1 primary.
+                // App 图标：四个 logo 设计，1 号光环渐变是主图标。
                 AppIconPickerSection()
                     .listRowBackground(Color.clear)
                 #endif

@@ -159,40 +159,39 @@ private struct AboutHeader: View {
     }
 }
 
+/// The in-app logo on the About page. On iOS it follows the icon the user
+/// picked in 设置 → App 图标 (read from the system's current alternate icon
+/// name on every appearance, so it tracks the desktop icon even if the user
+/// switched it from Settings and came back here). On macOS there are no
+/// alternate icons, so it always shows the application icon.
 private struct HaloAppIconImage: View {
+    #if os(iOS)
+    @State private var option = AppIconOption.current
+    #endif
+
     var body: some View {
         #if os(macOS)
         Image(nsImage: NSApp.applicationIconImage)
             .resizable()
             .scaledToFit()
         #else
-        if let icon = Self.primaryIcon {
-            Image(uiImage: icon)
-                .resizable()
-                .scaledToFit()
-                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.detail, style: .continuous))
-        } else {
-            Image(systemName: "music.note")
-                .font(.system(size: 40, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 72, height: 72)
-                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: Theme.Radius.detail, style: .continuous))
+        Group {
+            if let icon = UIImage(named: option.previewImageName) {
+                Image(uiImage: icon)
+                    .resizable()
+                    .scaledToFit()
+                    .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.detail, style: .continuous))
+            } else {
+                Image(systemName: "music.note")
+                    .font(.system(size: 40, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 72, height: 72)
+                    .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: Theme.Radius.detail, style: .continuous))
+            }
         }
+        .onAppear { option = AppIconOption.current }
         #endif
     }
-
-    #if os(iOS)
-    private static let primaryIcon: UIImage? = {
-        for key in ["CFBundleIcons", "CFBundleIcons~ipad"] {
-            guard let icons = Bundle.main.object(forInfoDictionaryKey: key) as? [String: Any],
-                  let primary = icons["CFBundlePrimaryIcon"] as? [String: Any],
-                  let name = (primary["CFBundleIconFiles"] as? [String])?.last,
-                  let image = UIImage(named: name) else { continue }
-            return image
-        }
-        return nil
-    }()
-    #endif
 }
 
 /// One row component for every About row: fixed 20pt icon column, title,
