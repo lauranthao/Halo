@@ -1,0 +1,87 @@
+# Halo — CircleCI (mirrors .github/workflows/ios-build.yml)
+#
+# Two jobs, same as the GitHub workflow:
+#   build — build for simulator (unsigned, Debug).
+#   test  — run unit tests on an available iPhone simulator.
+#
+# Lessons baked in (do not regress):
+# - macOS executor, Xcode 27.2, m4pro.medium (same as HAoBlock).
+#   Never use the removed 26.2.0 image.
+# - Build by -scheme, never -target: a -target build never builds the
+#   SPM package targets first, so a C target's generated module map is
+#   missing and the Clang scan fails for every module.
+# - Resolve Swift packages before building, for the same reason.
+# - The scheme must stay shared: HAoMusic.xcodeproj/xcshareddata/xcschemes/.
+# - No signing, no provisioning, no App Store Connect.
+# - The simulator name is discovered at runtime, never hard-coded:
+#   the image changes with every Xcode release ("iPhone 16" does not
+#   exist on every image).
+# - GitHub Actions workflow is kept as a fallback; do not delete it.
+
+version: 2.1
+
+jobs:
+  build:
+    macos:
+      xcode: 27.2
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Show Xcode version
+          command: xcodebuild -version
+      - run:
+          name: Resolve Swift packages
+          command: |
+            xcodebuild -resolvePackageDependencies \
+              -project HAoMusic.xcodeproj \
+              -scheme HAoMusic
+      - run:
+          name: Build for simulator (unsigned)
+          command: |
+            xcodebuild -project HAoMusic.xcodeproj \
+              -scheme HAoMusic \
+              -configuration Debug \
+              -sdk iphonesimulator \
+              -destination 'generic/platform=iOS Simulator' \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+
+  test:
+    macos:
+      xcode: 27.2
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Show Xcode version
+          command: xcodebuild -version
+      - run:
+          name: Resolve Swift packages
+          command: |
+            xcodebuild -resolvePackageDependencies \
+              -project HAoMusic.xcodeproj \
+              -scheme HAoMusic
+      # The runner image changes with every Xcode release, so the simulator
+      # name is discovered instead of hard-coded.
+      - run:
+          name: Pick an available iPhone simulator
+          command: |
+            NAME=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; n=sorted(x['name'] for r in d.values() for x in r if x['name'].startswith('iPhone')); print(n[0] if n else 'iPhone 16')")
+            echo "Picked: $NAME"
+            echo "export SIM_NAME=\"$NAME\"" >> "$BASH_ENV"
+      - run:
+          name: Run unit tests
+          command: |
+            xcodebuild test \
+              -project HAoMusic.xcodeproj \
+              -scheme HAoMusic \
+              -configuration Debug \
+              -destination "platform=iOS Simulator,name=$SIM_NAME" \
+              CODE_SIGNING_ALLOWED=NO
+
+workflows:
+  build-and-test:
+    jobs:
+      - build
+      - test
