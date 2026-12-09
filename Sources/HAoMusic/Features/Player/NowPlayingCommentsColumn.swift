@@ -1,0 +1,79 @@
+import SwiftUI
+
+enum RegularColumnPage: Hashable {
+    case lyrics, comments
+}
+
+/// 歌词 | 评论 above the regular page's right column.
+struct RegularColumnSwitch: View {
+    @Binding var selection: RegularColumnPage
+
+    var body: some View {
+        HStack(spacing: Theme.Spacing.micro) {
+            option("歌词", page: .lyrics)
+            option("评论", page: .comments)
+        }
+        .padding(Theme.Spacing.tight)
+        .background(.white.opacity(0.1), in: Capsule())
+        // Hairline over the artwork-tinted backdrop so the capsule reads as
+        // a control, not a smudge: the same 0.5pt / white 0.08 hairline the
+        // desktop lyrics box uses over artwork (DesktopLyricsBox).
+        .overlay(Capsule().strokeBorder(.white.opacity(0.08), lineWidth: 0.5))
+        .accessibilityElement(children: .contain)
+    }
+
+    private func option(_ title: LocalizedStringKey, page: RegularColumnPage) -> some View {
+        let isSelected = selection == page
+        return Button {
+            selection = page
+        } label: {
+            Text(title)
+                .font(Theme.Typography.caption.weight(.semibold))
+                .foregroundStyle(.white.opacity(isSelected ? 0.95 : 0.7))
+                .padding(.horizontal, Theme.Spacing.component)
+                .padding(.vertical, Theme.Spacing.small)
+                .background {
+                    if isSelected {
+                        Capsule().fill(.white.opacity(0.18))
+                    }
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// The playing song's comments in the regular page's right column.
+struct RegularCommentsPanel: View {
+    let track: Track
+
+    @StateObject private var content: SongCommentsContent
+
+    init(track: Track) {
+        self.track = track
+        _content = StateObject(wrappedValue: SongCommentsContent(songID: track.id, provider: SongCommentsMenuButton.provider(for: track)))
+    }
+
+    var body: some View {
+        SongCommentsList(track: track, content: content)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.horizontal, Theme.Spacing.small)
+            .mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: .clear, location: 0),
+                        .init(color: .black, location: 0.12),
+                        .init(color: .black, location: 0.85),
+                        .init(color: .clear, location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .accessibilityIdentifier("regularNowPlayingComments")
+            .task {
+                if content.phase == .idle { await content.loadFirstPage() }
+            }
+    }
+}
