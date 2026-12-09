@@ -1,8 +1,12 @@
 # Halo — CircleCI (mirrors .github/workflows/ios-build.yml)
 #
-# Two jobs, same as the GitHub workflow:
+# Three jobs:
 #   build — build for simulator (unsigned, Debug).
 #   test  — run unit tests on an available iPhone simulator.
+#   ipa   — build unsigned device Release app and package the IPA
+#           (no signing; install via TrollStore/self-sign).
+#           Runs in parallel with build/test — packaging does not wait
+#           for verification.
 #
 # Lessons baked in (do not regress):
 # - macOS executor, Xcode 27.2, m4pro.medium (same as HAoBlock).
@@ -11,7 +15,7 @@
 #   SPM package targets first, so a C target's generated module map is
 #   missing and the Clang scan fails for every module.
 # - Resolve Swift packages before building, for the same reason.
-# - The scheme must stay shared: HAoMusic.xcodeproj/xcshareddata/xcschemes/.
+# - The scheme must stay shared: Halo.xcodeproj/xcshareddata/xcschemes/.
 # - No signing, no provisioning, no App Store Connect.
 # - The simulator name is discovered at runtime, never hard-coded:
 #   the image changes with every Xcode release ("iPhone 16" does not
@@ -34,13 +38,13 @@ jobs:
           name: Resolve Swift packages
           command: |
             xcodebuild -resolvePackageDependencies \
-              -project HAoMusic.xcodeproj \
-              -scheme HAoMusic
+              -project Halo.xcodeproj \
+              -scheme Halo
       - run:
           name: Build for simulator (unsigned)
           command: |
-            xcodebuild -project HAoMusic.xcodeproj \
-              -scheme HAoMusic \
+            xcodebuild -project Halo.xcodeproj \
+              -scheme Halo \
               -configuration Debug \
               -sdk iphonesimulator \
               -destination 'generic/platform=iOS Simulator' \
@@ -60,8 +64,8 @@ jobs:
           name: Resolve Swift packages
           command: |
             xcodebuild -resolvePackageDependencies \
-              -project HAoMusic.xcodeproj \
-              -scheme HAoMusic
+              -project Halo.xcodeproj \
+              -scheme Halo
       # The runner image changes with every Xcode release, so the simulator
       # name is discovered instead of hard-coded.
       - run:
@@ -74,14 +78,65 @@ jobs:
           name: Run unit tests
           command: |
             xcodebuild test \
-              -project HAoMusic.xcodeproj \
-              -scheme HAoMusic \
+              -project Halo.xcodeproj \
+              -scheme Halo \
               -configuration Debug \
               -destination "platform=iOS Simulator,name=$SIM_NAME" \
               CODE_SIGNING_ALLOWED=NO
+
+  ipa:
+    macos:
+      xcode: 27.2
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Show Xcode version
+          command: xcodebuild -version
+      - run:
+          name: Resolve Swift packages
+          command: |
+            xcodebuild -resolvePackageDependencies \
+              -project Halo.xcodeproj \
+              -scheme Halo
+      - run:
+          name: Build unsigned app (device, Release)
+          command: |
+            xcodebuild -project Halo.xcodeproj \
+              -scheme Halo \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO
+      - run:
+          name: Package IPA
+          command: |
+            APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+            test -n "$APP_PATH" || { echo "Halo.app not found under build/Build/Products/Release-iphoneos"; exit 1; }
+            echo "App: $APP_PATH"
+            rm -rf Payload Halo.ipa
+            mkdir -p Payload
+            cp -r "$APP_PATH" Payload/
+            # package_ipa.py writes Info.plist third, plain deflate, no extra
+            # fields, no data descriptors — LCSign's shallow scan needs the
+            # main bundle up front (see its header comment).
+            python3 package_ipa.py Payload Halo.ipa
+            ls -lh Halo.ipa
+            # Ship the same bytes as a .zip — an IPA is a zip — so the
+            # artifact is a plain downloadable file; rename back to .ipa
+            # after download.
+            cp Halo.ipa Halo-v0.1.0.zip
+            ls -lh Halo-v0.1.0.zip
+      - store_artifacts:
+          path: Halo.ipa
+      - store_artifacts:
+          path: Halo-v0.1.0.zip
 
 workflows:
   build-and-test:
     jobs:
       - build
       - test
+      - ipa

@@ -16,8 +16,8 @@ jobs:
         run: xcodebuild -version
       - name: Build for simulator (unsigned)
         run: |
-          xcodebuild -project HAoMusic.xcodeproj \
-            -target HAoMusic \
+          xcodebuild -project Halo.xcodeproj \
+            -scheme Halo \
             -configuration Debug \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
@@ -26,7 +26,7 @@ jobs:
 
   # The 400+ unit tests only ran on the developer's machine before this job:
   # nothing in CI caught a broken test, and the shared scheme already lists
-  # HAoMusicTests in its TestAction, so `xcodebuild test` works as committed.
+  # HaloTests in its TestAction, so `xcodebuild test` works as committed.
   test:
     runs-on: macos-latest
     steps:
@@ -45,8 +45,8 @@ jobs:
       - name: Run unit tests
         run: |
           xcodebuild test \
-            -project HAoMusic.xcodeproj \
-            -scheme HAoMusic \
+            -project Halo.xcodeproj \
+            -scheme Halo \
             -configuration Debug \
             -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}" \
             CODE_SIGNING_ALLOWED=NO

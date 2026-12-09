@@ -50,16 +50,14 @@
 ## 从源码构建
 
 ```sh
-xcodebuild -project HAoMusic.xcodeproj -scheme HAoMusic -destination 'platform=iOS Simulator,name=iPhone 16'
+xcodebuild -project Halo.xcodeproj -scheme Halo -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
 
 单元测试：
 
 ```sh
-xcodebuild test -project HAoMusic.xcodeproj -scheme HAoMusic -destination 'platform=iOS Simulator,name=iPhone 16'
+xcodebuild test -project Halo.xcodeproj -scheme Halo -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
-
-> 项目内部的 target 与 scheme 仍沿用旧名 `HAoMusic`，应用显示名与 Bundle ID 已为 Halo（`com.haostudio.halo`）。
 
 ## 开源许可
 
