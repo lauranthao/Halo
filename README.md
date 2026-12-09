@@ -36,7 +36,7 @@
 
 本应用不自带任何平台密钥或签名服务。以下两项在「设置 → 通用 → 服务密钥」里填写，不填则对应平台的功能不可用：
 
-- **网易 EAPI 密钥**：网易登录、播放地址与账号功能需要 EAPI 签名。这个密钥不是个人向网易申请的，是网易客户端内置的接口加密密钥，所有人都用同一个，从网易官方客户端里逆向出来的，在很多开源网易云 API 项目的加密模块里都有（搜 `eapiKey` 就能找到）。原项目 [NeteaseCloudMusicApi](https://github.com/Binaryify/NeteaseCloudMusicApi) 已于 2024 年 4 月被作者归档，里面的密钥可能已被清理，去其他还在维护的同类项目里找。
+- **网易 EAPI 密钥**：网易登录、播放地址与账号功能需要 EAPI 签名。这个密钥不是个人向网易申请的，是网易客户端内置的接口加密密钥，所有人都用同一个，从网易官方客户端里逆向出来的。原项目 [NeteaseCloudMusicApi](https://github.com/Binaryify/NeteaseCloudMusicApi) 已于 2024 年 4 月被作者归档，里面的密钥已被清理。去其他还在维护的同类项目里找，搜 `eapiKey` 就能找到，例如 Go 包文档页 [pkg.go.dev/github.com/faintspectr/mxget/pkg/provider/netease](https://pkg.go.dev/github.com/faintspectr/mxget/pkg/provider/netease) 的常量表里就有。
 - **汽水签名服务地址 + Token**：汽水搜索、播放与收藏需要签名服务。需要自己搭建一个汽水签名服务器，或者找一个公开的签名服务，把地址和 Token 填进来。没有可用的签名服务就空着，汽水平台的功能不可用，其他平台不受影响。
 
 密钥只保存在本机，不会上传到任何地方。
