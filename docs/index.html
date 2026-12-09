@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Halo — 干净的音乐播放器</title>
+<meta name="description" content="Halo：多个音乐平台装进一个应用，只播你有权限的歌。iOS 16+，开源免费。">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #0a0e1a;
+    color: #e8eaf2;
+    line-height: 1.7;
+  }
+  a { color: #7dd3fc; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+
+  header { text-align: center; padding: 72px 0 40px; }
+  header img { width: 128px; height: 128px; border-radius: 28px; box-shadow: 0 8px 40px rgba(125, 211, 252, .25); }
+  header h1 {
+    margin-top: 24px; font-size: 44px; font-weight: 800; letter-spacing: 2px;
+    background: linear-gradient(135deg, #67e8f9, #a78bfa);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  header p { margin-top: 12px; font-size: 18px; color: #aab0c6; }
+
+  .download { text-align: center; padding: 8px 0 48px; }
+  .btn {
+    display: inline-block; padding: 14px 44px; font-size: 18px; font-weight: 700;
+    color: #0a0e1a; border-radius: 999px;
+    background: linear-gradient(135deg, #67e8f9, #a78bfa);
+    box-shadow: 0 4px 24px rgba(167, 139, 250, .4);
+  }
+  .btn:hover { text-decoration: none; opacity: .92; }
+  .download .meta { margin-top: 16px; font-size: 14px; color: #8b90a7; }
+  .download .meta a { color: #8b90a7; text-decoration: underline; }
+
+  section { padding: 32px 0; border-top: 1px solid rgba(255,255,255,.08); }
+  h2 { font-size: 22px; margin-bottom: 16px; }
+  ul { list-style: none; }
+  ul li { padding: 6px 0 6px 28px; position: relative; }
+  ul li::before { content: ""; position: absolute; left: 4px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #67e8f9, #a78bfa); }
+  ul.no li::before { background: #f87171; }
+  .note { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 16px 20px; font-size: 15px; color: #c6cadb; }
+  .note b { color: #e8eaf2; }
+
+  footer { text-align: center; padding: 40px 0 56px; border-top: 1px solid rgba(255,255,255,.08); font-size: 14px; color: #8b90a7; }
+  footer a { color: #8b90a7; }
+  @media (max-width: 480px) {
+    header { padding: 48px 0 32px; }
+    header h1 { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <img src="icon-1024.png" alt="Halo 图标">
+    <h1>Halo</h1>
+    <p>多个音乐平台装进一个应用，只播你有权限的歌。</p>
+  </header>
+
+  <div class="download">
+    <!-- 新版本发布后，把下面链接里的 v0.1.0 和文件名换成新版 -->
+    <a class="btn" href="https://github.com/lauranthao/Halo/releases/download/v0.1.0/Halo.ipa">下载 Halo.ipa</a>
+    <p class="meta">版本 0.1.0 · iOS 16.0+ · 无签名，用自签工具安装 · <a href="https://github.com/lauranthao/Halo/releases">所有版本</a></p>
+  </div>
+
+  <section>
+    <h2>能做什么</h2>
+    <ul>
+      <li>播本地音乐，播放手机里的本地音频文件</li>
+      <li>登录自己的账号，播自己有权限的免费 / VIP 歌曲、收藏与歌单</li>
+      <li>搜索、歌单、歌词、排行榜，展示功能正常可用</li>
+      <li>大封面、三页滑动、歌词、横屏播放、队列、音质切换、最近播放</li>
+      <li>4 个 App 图标，设置里可换</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>不能做什么</h2>
+    <ul class="no">
+      <li>灰色歌曲、VIP 歌、会员专享歌：播不了，也下不了</li>
+      <li>没有解锁回落，没有自定义音源，没有第三方脚本执行</li>
+      <li>不提供下载 VIP 歌曲，只支持曲目所属平台官方提供的下载</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>服务密钥</h2>
+    <div class="note">
+      本应用不自带任何平台密钥或签名服务。网易 EAPI 密钥与汽水签名服务需要在「设置 → 通用 → 服务密钥」里自己填写，不填则对应平台的功能不可用。密钥只保存在本机，不会上传到任何地方。获取方法见 <a href="https://github.com/lauranthao/Halo#服务密钥用户自填">README</a>。
+    </div>
+  </section>
+
+  <section>
+    <h2>免责声明</h2>
+    <div class="note">
+      本应用仅供学习和个人使用。本应用不提供任何音乐内容，不托管、不分发、不缓存任何受版权保护的音频文件。所有音乐数据、封面、歌词与权利属于各自的平台与权利人。本应用不绕过任何平台的付费墙。使用本应用即表示你同意遵守各音乐平台的服务条款与所在地的著作权法。
+    </div>
+  </section>
+
+  <footer>
+    <a href="https://github.com/lauranthao/Halo">GitHub 仓库</a> ·
+    <a href="https://github.com/lauranthao/Halo/issues">问题反馈</a> ·
+    <a href="https://github.com/lauranthao/Halo/blob/master/LICENSE">LGPL-3.0</a>
+  </footer>
+
+</div>
+</body>
+</html>
