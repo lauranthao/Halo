@@ -979,7 +979,19 @@ struct NowPlayingView: View {
         // 320). Cap 360: 390 → 337.6 (+17.6, height-bound), 402 → 349.6
         // (+29.6), 430 → 360 (+40); SE 375×667 stays 266.8 (height-bound,
         // unchanged).
-        let discDimension = min(size.width - 32, size.height * 0.40, 360)
+        // Vinyl overflow fix (2026-12-09): the disc had no height
+        // reservation, so on tall phones the fixed column overflowed and
+        // the bottom page selector was pushed off-screen (iPhone Air
+        // 420×912: selector row at ~890–940pt, screen ends 912pt).
+        // (height − 561) / 1.2584 reserves the ~561pt the rest of the
+        // stack needs — 50 top inset + 72 header + 12 gap + 4 + 48
+        // spacers + 80 mini-lyrics max + 261 bottom controls + 34 bottom
+        // safe area — divided by the turntable stage factor (stage =
+        // disc × 1.2584: arm 0.68 × disc, stage = disc + arm × 0.38),
+        // mirroring classic's height − 416 approach. Air → disc ~279,
+        // 390×844 → ~225, 430×932 → ~295; SE shrinks to ~84, but its
+        // column finally fits instead of hiding the selector.
+        let discDimension = min(size.width - 32, size.height * 0.40, (size.height - 561) / 1.2584, 360)
         let showsVinyl = !showLyricsOnMobile && !showQueueOnMobile
 
         return VStack(spacing: 0) {
